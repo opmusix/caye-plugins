@@ -2,7 +2,7 @@
   "id": "op.update-watcher",
   "name": "Update Watcher",
   "description": "Checks all matched manga sources for genuinely new chapters, handles scanlators and decimals, stores full first-seen history in SQLite, and adds per-manga overrides.",
-  "publisher": "op",
+  "publisher": "OP",
   "homepage": "https://github.com/opmusix/caye-plugins",
   "source": "https://github.com/opmusix/caye-plugins/tree/main/plugins/update-watcher",
   "version": "1.0.0",

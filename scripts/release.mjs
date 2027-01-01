@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const REPO = "opmusix/caye-plugins";
 const BRANCH = "main";
-const PUBLISHER = "op";
+const PUBLISHER = "OP";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PLUGINS_DIR = path.join(ROOT, "plugins");
 const ICONS_DIR = path.join(ROOT, "icons");
