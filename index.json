@@ -5,12 +5,12 @@
       "pluginId": "op.update-watcher",
       "name": "Update Watcher",
       "icon": "https://raw.githubusercontent.com/opmusix/caye-plugins/main/icons/op.update-watcher.svg",
-      "version": "1.0.0",
-      "url": "https://raw.githubusercontent.com/opmusix/caye-plugins/main/zips/op.update-watcher-1.0.0.zip",
-      "digest": "sha256:1b218c232b265a053bd69c5985c21bfe7d6630b375be048397f673c88442c030",
+      "version": "1.0.1",
+      "url": "https://raw.githubusercontent.com/opmusix/caye-plugins/main/zips/op.update-watcher-1.0.1.zip",
+      "digest": "sha256:d9aa1e449e6b63f6415c79a2490e82f846d0c0dc5eb76f062512e943ce83b408",
       "sdk": "^1.0.0",
       "description": "Checks all matched manga sources for genuinely new chapters, handles scanlators and decimals, stores full first-seen history in SQLite, and adds per-manga overrides.",
-      "notes": "Adds optional debug logging with an in-settings log viewer, safe diagnostic test tools, per-call request timeouts, and fixes the baseline source scan stalling at 2%.",
+      "notes": "Fixes false unsaved-settings indicators, header button wrapping, and settings number input alignment.",
       "capabilities": [
         "tool"
       ]

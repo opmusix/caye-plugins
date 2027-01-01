@@ -74,6 +74,39 @@ function sanitizeBounded(raw: string, min: number, max: number, fallback: number
   return Math.max(min, Math.min(max, Math.round(n)));
 }
 
+function isSettingsDirty(
+  candidate: any,
+  saved: any,
+  drafts: { interval: string; concurrency: string; delay: string }
+): boolean {
+  if (!candidate || !saved) return false;
+
+  function normalize(value: any, useDrafts: boolean): Record<string, any> {
+    const result: Record<string, any> = { ...value };
+    if (useDrafts) {
+      result.intervalHours = sanitizeBounded(drafts.interval, 0, 72, result.intervalHours);
+      result.perSourceConcurrency = sanitizeBounded(
+        drafts.concurrency,
+        1,
+        8,
+        result.perSourceConcurrency
+      );
+      result.perSourceDelayMs = sanitizeBounded(drafts.delay, 250, 15000, result.perSourceDelayMs);
+    }
+    ["statuses", "enabledSourceIds", "collectionIds"].forEach((key) => {
+      if (Array.isArray(result[key])) result[key] = result[key].slice().sort();
+    });
+    result.defaultLanguage = String(result.defaultLanguage === null || result.defaultLanguage === undefined ? "" : result.defaultLanguage).trim();
+    result.dateTimeFormat = String(result.dateTimeFormat === null || result.dateTimeFormat === undefined ? "" : result.dateTimeFormat).trim();
+    return result;
+  }
+
+  const current = normalize(candidate, true);
+  const baseline = normalize(saved, false);
+  const keys = Array.from(new Set(Object.keys(current).concat(Object.keys(baseline))));
+  return keys.some((key) => JSON.stringify(current[key]) !== JSON.stringify(baseline[key]));
+}
+
 function newIdempotencyKey(): string {
   try {
     const c = (globalThis as any).crypto;
@@ -209,6 +242,7 @@ export default function surface(host: Host) {
     const [saving, setSaving] = React.useState(false);
     const [settings, setSettings] = React.useState(null as any);
     const dirtyRef = React.useRef(false);
+    const savedSettingsRef = React.useRef(null as any);
     const [hasUnsaved, setHasUnsaved] = React.useState(false);
     const [state, setState] = React.useState(null as any);
     const [sources, setSources] = React.useState([] as any[]);
@@ -316,6 +350,7 @@ export default function surface(host: Host) {
       try {
         const d = await manageCall(bridge, "getDashboard");
         if (!opts?.preserveSettings && !dirtyRef.current) {
+          savedSettingsRef.current = { ...d.settings };
           setSettings(d.settings);
         }
         setState(d.state);
@@ -472,10 +507,27 @@ export default function surface(host: Host) {
       if (el) el.scrollTop = el.scrollHeight;
     }, [logs, autoScroll]);
 
-    function patch(p: Record<string, unknown>) {
-      dirtyRef.current = true;
-      setHasUnsaved(true);
-      setSettings((prev: any) => ({ ...prev, ...p }));
+    function recomputeDirty(
+      candidate: any,
+      draftOverrides?: Partial<{ interval: string; concurrency: string; delay: string }>
+    ) {
+      const isDirty = isSettingsDirty(candidate, savedSettingsRef.current, {
+        interval: draftOverrides?.interval !== undefined ? draftOverrides.interval : intervalDraft,
+        concurrency:
+          draftOverrides?.concurrency !== undefined ? draftOverrides.concurrency : concurrencyDraft,
+        delay: draftOverrides?.delay !== undefined ? draftOverrides.delay : delayDraft,
+      });
+      dirtyRef.current = isDirty;
+      setHasUnsaved(isDirty);
+    }
+
+    function patch(
+      p: Record<string, unknown>,
+      draftOverrides?: Partial<{ interval: string; concurrency: string; delay: string }>
+    ) {
+      const nextSettings = { ...settings, ...p };
+      setSettings(nextSettings);
+      recomputeDirty(nextSettings, draftOverrides);
     }
 
     async function save() {
@@ -493,6 +545,7 @@ export default function surface(host: Host) {
           perSourceDelayMs: sanitizeBounded(delayDraft, 250, 15000, settings.perSourceDelayMs),
         };
         const res = await manageCall(bridge, "saveSettings", { settings: nextSettings });
+        savedSettingsRef.current = { ...res.settings };
         setSettings(res.settings);
         setIntervalDraft(String(res.settings.intervalHours));
         setConcurrencyDraft(String(res.settings.perSourceConcurrency));
@@ -1439,9 +1492,16 @@ export default function surface(host: Host) {
       <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 820, fontSize: 13 }}>
         {/* Header bar */}
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-          <div>
-            <div style={{ fontSize: 18, fontWeight: 600 }}>Update Watcher</div>
-            <div style={{ fontSize: 12, color: "var(--muted-foreground, #a1a1aa)", marginTop: 2 }}>
+          <div style={{ flex: "1 1 260px", minWidth: 0 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <div style={{ fontSize: 18, fontWeight: 600 }}>Update Watcher</div>
+              {hasUnsaved ? (
+                <span style={{ ...AMBER_PILL, fontSize: 11, padding: "2px 8px" }}>
+                  Unsaved changes
+                </span>
+              ) : null}
+            </div>
+            <div style={{ fontSize: 12, color: "var(--muted-foreground, #a1a1aa)", marginTop: 2, overflowWrap: "anywhere" }}>
               {liveProgress
                 ? liveProgress
                 : state?.lastSummary?.message
@@ -1451,7 +1511,7 @@ export default function surface(host: Host) {
                     : "First run silently records your current chapters (baseline) before alerting."}
             </div>
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, flexShrink: 0 }}>
             <ui.Button size="sm" variant="outline" onClick={openUpdatesView}>
               {unseenCount > 0 ? `Updates (${unseenCount})` : "Updates"}
             </ui.Button>
@@ -1461,11 +1521,6 @@ export default function surface(host: Host) {
             <ui.Button size="sm" variant="outline" disabled={Boolean(liveProgress)} onClick={() => void runCheckNow()}>
               Check now
             </ui.Button>
-            {hasUnsaved ? (
-              <span style={{ ...AMBER_PILL, fontSize: 11, padding: "2px 8px", alignSelf: "center" }}>
-                Unsaved changes
-              </span>
-            ) : null}
             <ui.Button size="sm" onClick={() => void save()} disabled={saving}>
               {saving ? "Saving…" : "Save"}
             </ui.Button>
@@ -1476,7 +1531,7 @@ export default function surface(host: Host) {
         <div style={{ ...cardBoxStyle, display: "flex", flexDirection: "column", gap: 14 }}>
           <div style={{ fontWeight: 600, fontSize: 14 }}>Schedule & Pacing</div>
 
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, userSelect: "none" }}>
             <div>
               <div>Check interval (hours)</div>
               <div style={{ fontSize: 12, color: "var(--muted-foreground, #a1a1aa)" }}>
@@ -1489,21 +1544,24 @@ export default function surface(host: Host) {
               max={72}
               value={intervalDraft}
               onChange={(e: any) => {
-                setIntervalDraft(e.target.value);
-                dirtyRef.current = true;
-                setHasUnsaved(true);
+                const value = e.target.value;
+                setIntervalDraft(value);
+                recomputeDirty(settings, { interval: value });
               }}
               onBlur={() => {
                 const val = sanitizeBounded(intervalDraft, 0, 72, settings.intervalHours);
-                setIntervalDraft(String(val));
-                patch({ intervalHours: val });
+                const draft = String(val);
+                setIntervalDraft(draft);
+                const drafts = { interval: draft, concurrency: concurrencyDraft, delay: delayDraft };
+                if (val !== settings.intervalHours) patch({ intervalHours: val }, drafts);
+                else recomputeDirty(settings, drafts);
               }}
-              style={{ ...selectStyle, width: 90 }}
+              style={{ ...selectStyle, width: 110, userSelect: "text" }}
             />
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, userSelect: "none" }}>
               <div>
                 <div>Concurrent items per source</div>
                 <div style={{ fontSize: 12, color: "var(--muted-foreground, #a1a1aa)" }}>
@@ -1516,9 +1574,9 @@ export default function surface(host: Host) {
                 max={8}
                 value={concurrencyDraft}
                 onChange={(e: any) => {
-                  setConcurrencyDraft(e.target.value);
-                  dirtyRef.current = true;
-                  setHasUnsaved(true);
+                  const value = e.target.value;
+                  setConcurrencyDraft(value);
+                  recomputeDirty(settings, { concurrency: value });
                 }}
                 onBlur={() => {
                   const val = sanitizeBounded(
@@ -1527,10 +1585,13 @@ export default function surface(host: Host) {
                     8,
                     settings.perSourceConcurrency
                   );
-                  setConcurrencyDraft(String(val));
-                  patch({ perSourceConcurrency: val });
+                  const draft = String(val);
+                  setConcurrencyDraft(draft);
+                  const drafts = { interval: intervalDraft, concurrency: draft, delay: delayDraft };
+                  if (val !== settings.perSourceConcurrency) patch({ perSourceConcurrency: val }, drafts);
+                  else recomputeDirty(settings, drafts);
                 }}
-                style={{ ...selectStyle, width: 90 }}
+                style={{ ...selectStyle, width: 110, userSelect: "text" }}
               />
             </div>
             {showConcurrencyWarning ? (
@@ -1540,7 +1601,7 @@ export default function surface(host: Host) {
             ) : null}
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, userSelect: "none" }}>
             <div>
               <div>Delay between requests per source (ms)</div>
               <div style={{ fontSize: 12, color: "var(--muted-foreground, #a1a1aa)" }}>
@@ -1554,16 +1615,19 @@ export default function surface(host: Host) {
               step={250}
               value={delayDraft}
               onChange={(e: any) => {
-                setDelayDraft(e.target.value);
-                dirtyRef.current = true;
-                setHasUnsaved(true);
+                const value = e.target.value;
+                setDelayDraft(value);
+                recomputeDirty(settings, { delay: value });
               }}
               onBlur={() => {
                 const val = sanitizeBounded(delayDraft, 250, 15000, settings.perSourceDelayMs);
-                setDelayDraft(String(val));
-                patch({ perSourceDelayMs: val });
+                const draft = String(val);
+                setDelayDraft(draft);
+                const drafts = { interval: intervalDraft, concurrency: concurrencyDraft, delay: draft };
+                if (val !== settings.perSourceDelayMs) patch({ perSourceDelayMs: val }, drafts);
+                else recomputeDirty(settings, drafts);
               }}
-              style={{ ...selectStyle, width: 110 }}
+              style={{ ...selectStyle, width: 110, userSelect: "text" }}
             />
           </div>
 
@@ -2032,6 +2096,7 @@ export default function surface(host: Host) {
               if (!ok) return;
               try {
                 const res = await manageCall(bridge, "resetSettings");
+                savedSettingsRef.current = { ...res.settings };
                 setSettings(res.settings);
                 setIntervalDraft(String(res.settings.intervalHours));
                 setConcurrencyDraft(String(res.settings.perSourceConcurrency));
