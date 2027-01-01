@@ -5,7 +5,7 @@ function pad2(n: number): string {
 }
 
 /**
- * Formats a timestamp using the user's custom pattern (default "MMM DD, YYYY HH:MM AM/PM")
+ * Formats a timestamp using the user's custom pattern (default "MMM DD, YYYY HH:MM")
  * and 12h/24h toggle. Handles `:MM` as minutes safely even alongside `MM` month tokens.
  */
 export function formatDateTime(tsMs: number, pattern: string, use24Hour: boolean): string {
@@ -21,7 +21,7 @@ export function formatDateTime(tsMs: number, pattern: string, use24Hour: boolean
   const secs = pad2(d.getSeconds());
   const ampm = hours24 >= 12 ? "PM" : "AM";
 
-  let out = (pattern || "MMM DD, YYYY HH:MM AM/PM").trim();
+  let out = (pattern || "MMM DD, YYYY HH:MM").trim();
 
   // Protect minute/second tokens after colon (e.g. HH:MM or hh:mm) before replacing month MM.
   // Use ASCII placeholders (no control bytes) so compiled bundles stay clean.

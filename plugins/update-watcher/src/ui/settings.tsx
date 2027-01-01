@@ -812,7 +812,7 @@ export default function surface(host: Host) {
       );
     }
 
-    const activePattern = settings.dateTimeFormat || "MMM DD, YYYY HH:MM AM/PM";
+    const activePattern = settings.dateTimeFormat || "MMM DD, YYYY HH:MM";
     const previewDate = formatDateTime(Date.now(), activePattern, Boolean(settings.use24Hour));
     const showConcurrencyWarning = Number(settings.perSourceConcurrency) > 3;
 

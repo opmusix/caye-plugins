@@ -205,7 +205,7 @@ export function OverrideForm({ ui, bridge, itemId, onClose }: Props) {
   const itemState = data?.itemState;
   const matchedSources: any[] = data?.matchedSources || [];
   const lastCheckedText = itemState?.lastCheckedAt
-    ? formatDateTime(itemState.lastCheckedAt, st.dateTimeFormat || "MMM DD, YYYY HH:MM AM/PM", Boolean(st.use24Hour))
+    ? formatDateTime(itemState.lastCheckedAt, st.dateTimeFormat || "MMM DD, YYYY HH:MM", Boolean(st.use24Hour))
     : "Never";
 
   return (

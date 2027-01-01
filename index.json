@@ -5,12 +5,12 @@
       "pluginId": "op.update-watcher",
       "name": "Update Watcher",
       "icon": "https://raw.githubusercontent.com/opmusix/caye-plugins/main/icons/op.update-watcher.svg",
-      "version": "1.0.1",
-      "url": "https://raw.githubusercontent.com/opmusix/caye-plugins/main/zips/op.update-watcher-1.0.1.zip",
-      "digest": "sha256:d9aa1e449e6b63f6415c79a2490e82f846d0c0dc5eb76f062512e943ce83b408",
+      "version": "1.0.2",
+      "url": "https://raw.githubusercontent.com/opmusix/caye-plugins/main/zips/op.update-watcher-1.0.2.zip",
+      "digest": "sha256:091a19caf9f2d5467707a4cbc6cdabc63ea0e53bf14247e0541c3c23f317688d",
       "sdk": "^1.0.0",
       "description": "Checks all matched manga sources for genuinely new chapters, handles scanlators and decimals, stores full first-seen history in SQLite, and adds per-manga overrides.",
-      "notes": "Fixes false unsaved-settings indicators, header button wrapping, and settings number input alignment.",
+      "notes": "Updates the default date format and upcoming-title setting; fixes unsaved indicators, header wrapping, and number input alignment.",
       "capabilities": [
         "tool"
       ]

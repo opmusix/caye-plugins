@@ -45,7 +45,7 @@ Checks all your matched manga sources for new chapters and sends one clean notif
 * **Sources:** Check **All sources**, **Default only**, or pick specific ones. Your default source for a manga is always checked. Active HTTP 429 cooldowns show a **Cooling down** pill and a **Clear cooldowns** button.
 * **Filters:** Personal status, finished/cancelled, upcoming, unread (unknown counts are never skipped), default language fallback (tagless sources are kept), decimal toggle, and collection include/exclude.
 * **Per-Manga Overrides:** Disable checking, mute notices (still logs in **Updates**), custom interval (`1–72h`), custom source list, language, exact scanlator group, decimal rule, and unread rule.
-* **Display:** Custom date/time format (default `MMM DD, YYYY HH:MM AM/PM`), 12h/24h toggle, and history retention (`30 / 90 / 180` days or Forever).
+* **Display:** Custom date/time format (default `MMM DD, YYYY HH:MM`), 12h/24h toggle, and history retention (`30 / 90 / 180` days or Forever).
 
 ### Logs & Testing Tools
 * Turn on **Debug logging** under **Diagnostics** to record detailed scan steps and timings (warnings and errors are always logged).

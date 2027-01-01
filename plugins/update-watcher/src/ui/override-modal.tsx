@@ -249,7 +249,7 @@ export default function surface(host: Host): () => void {
       const lastChecked = itemState?.lastCheckedAt
         ? formatDateTime(
             itemState.lastCheckedAt,
-            settings.dateTimeFormat || "MMM DD, YYYY HH:MM AM/PM",
+            settings.dateTimeFormat || "MMM DD, YYYY HH:MM",
             Boolean(settings.use24Hour)
           )
         : "Never";

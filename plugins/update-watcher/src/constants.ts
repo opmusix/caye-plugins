@@ -12,7 +12,7 @@ export const MAX_NOTICES_PER_HOUR = 10; // Caye hard cap per plugin per user per
 export const SOFT_DEADLINE_BUFFER_MS = 60_000;
 export const DEFAULT_COOLDOWN_SECONDS = 60;
 export const MAX_INLINE_WAIT_MS = 90_000;
-export const DEFAULT_DATE_FORMAT = "MMM DD, YYYY HH:MM AM/PM";
+export const DEFAULT_DATE_FORMAT = "MMM DD, YYYY HH:MM";
 
 export const DEFAULT_SETTINGS: GlobalSettings = {
   intervalHours: 6,
@@ -24,7 +24,7 @@ export const DEFAULT_SETTINGS: GlobalSettings = {
   dateTimeFormat: DEFAULT_DATE_FORMAT,
   statuses: ["in-progress"],
   skipFinishedOrCancelled: true,
-  skipUpcoming: true,
+  skipUpcoming: false,
   skipUnread: true,
   defaultLanguage: "en",
   decimalsMode: "alert",

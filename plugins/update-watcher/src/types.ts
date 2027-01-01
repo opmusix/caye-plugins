@@ -19,7 +19,7 @@ export interface GlobalSettings {
   perSourceConcurrency: number; // 1..8, default 2
   perSourceDelayMs: number; // 250..15000, default 1200
   use24Hour: boolean;
-  dateTimeFormat: string; // default "MMM DD, YYYY HH:MM AM/PM"
+  dateTimeFormat: string; // default "MMM DD, YYYY HH:MM"
   statuses: PersonalStatus[]; // default ["in-progress"]
   skipFinishedOrCancelled: boolean;
   skipUpcoming: boolean;

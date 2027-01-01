@@ -5,7 +5,7 @@
   "publisher": "OP",
   "homepage": "https://github.com/opmusix/caye-plugins",
   "source": "https://github.com/opmusix/caye-plugins/tree/main/plugins/update-watcher",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "license": "MIT",
   "icon": "assets/icon.svg",
   "sdk": "^1.0.0",
@@ -125,5 +125,5 @@
     }
   ],
   "kinds": [],
-  "releaseNotes": "Fixes false unsaved-settings indicators, header button wrapping, and settings number input alignment."
+  "releaseNotes": "Updates the default date format and upcoming-title setting; fixes unsaved indicators, header wrapping, and number input alignment."
 }

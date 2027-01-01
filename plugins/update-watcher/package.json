@@ -1,6 +1,6 @@
 {
   "name": "update-watcher",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "description": "Multi-source manga chapter update watcher for Caye.",
@@ -9,7 +9,7 @@
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit",
     "test:plugin": "caye package test --dir . --verbose",
-    "pack": "caye package pack --dir . --out ../../zips/op.update-watcher-1.0.1.zip",
+    "pack": "caye package pack --dir . --out ../../zips/op.update-watcher-1.0.2.zip",
     "release": "node ../../scripts/release.mjs"
   },
   "devDependencies": {
